@@ -51,7 +51,7 @@ export const tryCatchBlock = async <T = unknown>(tryFunc: () => Promise<T>, text
         text2,
       });
     }
-    return null;
+    return err;
   }
 }
 
