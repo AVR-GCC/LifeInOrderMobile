@@ -42,6 +42,7 @@ type AuthState = {
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   retry: () => void;
+  loading: boolean;
 };
 
 type ReturnData = {
@@ -74,6 +75,7 @@ export function useSession() {
 export function AuthProvider({ children }: PropsWithChildren) {
   const [clientWithStatus, setClientWithStatus] = useState<ClientWithStatus>({ status: 'loading' });
   const [authData, setAuthData] = useState<AuthData>(null);
+  const [loading, setLoading] = useState(false);
   const stepRef = useRef('start');
 
   const callRefresh: (rt: string) => Promise<Response> = async(rt) => {
@@ -116,6 +118,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }
 
   async function bootstrap(newSocket = true) {
+    setLoading(true);
     try {
       stepRef.current = 'reading token';
       const rt = await SecureStore.getItemAsync(RT_KEY);
@@ -151,6 +154,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     } finally {
       stepRef.current = 'done';
     }
+    setLoading(false);
     return "";
   }
 
@@ -166,6 +170,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   async function confirmEmail(email: string, otp: number) {
+    setLoading(true);
     const body = { email, otp };
     const res = await fetch(`${baseUrl}/confirm_email`, {
       method: 'POST',
@@ -186,9 +191,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const data = await res.json();
     await updateAuthData(data);
     await connectSocket(data.tokens.access_token);
+    setLoading(false);
   }
 
   async function signUp(email: string, password: string) {
+    setLoading(true);
     const res = await fetch(`${baseUrl}/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -205,9 +212,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
         visibilityTime: 4000,
       });
     }
+    setLoading(false);
   }
 
   async function signIn(email: string, password: string) {
+    setLoading(true);
     const res = await fetch(`${baseUrl}/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -226,9 +235,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const data = await res.json();
     await updateAuthData(data);
     await connectSocket(data.tokens.access_token);
+    setLoading(false);
   }
 
   async function signOut() {
+    setLoading(true);
     const rt = await SecureStore.getItemAsync(RT_KEY);
     if (rt) {
       fetch(`${baseUrl}/logout`, {
@@ -240,6 +251,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     await SecureStore.deleteItemAsync(RT_KEY);
     setClientWithStatus({ status: 'unauthenticated' });
     setAuthData(null);
+    setLoading(false);
   }
 
   function retry() {
@@ -257,6 +269,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         signIn,
         signOut,
         retry,
+        loading,
       }}
     >
       {children}
