@@ -51,6 +51,7 @@ import { LEFT_BAR_WIDTH, TOP_BAR_HEIGHT } from '../constants/mainScreen';
 import { dateDiffStr, generateEightDigitNumber } from '../utils/general';
 import { modes, nextDate, zoomIndeces } from '../constants/zoom';
 import { useSession } from './AuthContext';
+import Toast from 'react-native-toast-message';
 
 interface AppContextType {
   data: MainProps | null;
@@ -195,6 +196,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     updateData(useState);
   };
 
+  const print = (text1: string, text2: string) => {
+    console.log(text2);
+    if (authData?.user.id === 9) {
+      Toast.show({
+        type: 'success',
+        text1,
+        text2,
+      });
+    }
+  }
+
   const loadRequiredSegments = (rmm: MacroMap, date: string, dayPixels: number) => {
     if (clientWithStatus.status !== 'authenticated') return;
     const addToState = getAddSegmentToState(date, dayPixels);
@@ -211,7 +223,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     const segments = sortMacroMapSegments(rmm, height.current, date, dayPixels);
-    segments.forEach((seg) => {
+    segments.forEach((seg, count) => {
       const { date, zoom, distance } = seg;
       const dist = distance === undefined ? Infinity : distance;
       const key = `${date}-${zoom}`;
@@ -219,6 +231,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!segmentStatuses.current[key] && dist < maxDist) {
         segmentStatuses.current[key] = 'loading';
         clientWithStatus.client?.list(seg, width).then(zld => {
+          print('got segment', count.toString());
           const maxDist = maxSegmentDistance();
           if (dataRef.current === null) return;
           const { macroMap } = dataRef.current;
