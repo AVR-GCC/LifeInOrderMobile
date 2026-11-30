@@ -101,9 +101,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return res || { kind: 'network' as const } as Response;
   }
 
-  const connectSocket = async (token: string) => {
+  const connectSocket = async (token: string, isGil: boolean) => {
     const client = new SocketClient(() => bootstrap(false));
-    await client.connect(token);
+    await client.connect(token, isGil);
     setClientWithStatus({
       status: 'authenticated',
       client
@@ -137,7 +137,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         await updateAuthData(result.data);
         if (newSocket) {
           stepRef.current = 'connecting socket';
-          await connectSocket(result.data.tokens.access_token);
+          await connectSocket(result.data.tokens.access_token, result.data.claims.user.id === 9);
         }
         return result.data.tokens.access_token;
       }
