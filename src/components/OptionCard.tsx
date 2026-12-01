@@ -4,22 +4,7 @@ import { TextInput, StyleSheet, Text, TouchableOpacity, View } from 'react-nativ
 import type { DeleteOption, HabitWithValues, SwitchOptions, UpdateOption, Option } from '../types';
 import VerticalChevrons from './VerticalChevrons';
 import { COLORS } from '../constants/theme';
-
-// Predefined color options
-export const colorOptions = [
-  "#0e65e9", // Blue
-  "#08a1f2", // Cyan
-  "#10b981", // Green
-  "#4ade80", // Light Green
-  "#a3e635", // Lime
-  "#eeee00", // Yellow
-  "#b59e0b", // Brown
-  "#442c12", // Brown
-  "#f97316", // Orange
-  "#ef4444", // Red
-  "#d946ef", // Fuchsia
-  "#8b5cf6", // Purple
-];
+import ColorPallet from './ColorPallete';
 
 interface OptionCardProps {
   habit: HabitWithValues;
@@ -122,27 +107,12 @@ const OptionCard: React.FC<OptionCardProps> = React.memo(function OptionCard({
         </View>
       </View>
       {palleteOpen && (
-        <View style={styles.colorPalleteContainer}>
-          <View style={styles.colorPallete}>
-            {colorOptions.map((color) => (
-              <TouchableOpacity
-                key={color}
-                onPress={() => updateOption(habitIndex, valueIndex, { color })}
-              >
-                <View
-                  style={[
-                    styles.optionColorCircle,
-                    {
-                      backgroundColor: color,
-                      borderColor: color === value.color ? COLORS.text : 'transparent',
-                      borderWidth: color === value.color ? 2 : 0,
-                    },
-                  ]}
-                />
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
+        <ColorPallet
+          habitIndex={habitIndex}
+          value={value}
+          valueIndex={valueIndex}
+          updateOption={updateOption}
+        />
       )}
     </View>
   );
@@ -197,21 +167,6 @@ const styles = StyleSheet.create({
     height: 26,
     width: 26,
     margin: 5,
-  },
-  colorPalleteContainer: {
-    position: 'absolute',
-    top: 60,
-    right: 0,
-    zIndex: 10,
-  },
-  colorPallete: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    backgroundColor: COLORS.colorTwo,
-    borderRadius: 8,
-    justifyContent: 'center',
-    padding: 6,
-    width: 170,
   },
   delete: {
   },
