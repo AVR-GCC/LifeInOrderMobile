@@ -35,43 +35,42 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(function HabitCard({
       </TouchableOpacity>
     )
   }
-  return (
-    <View style={styles.habitCard}>
-      <View style={styles.leftSide}>
-        <Text style={styles.habitName}>{habit ? habit.habit.name : "New Habit"}</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.valueColors}
-        >
-          {habit.values.map((value) => (
-            <View
-              key={value.id}
-              style={[styles.valueColor, { backgroundColor: value.color }]}
-            />
-          ))}
-        </ScrollView>
-      </View>
-      <View style={styles.rightSide}>
-        <View style={styles.buttonHolder}>
-          <VerticalChevrons
-            onPress={(isDown) => switchHabits(isDown, index)}
-            upDisabled={index === 0}
-            downDisabled={index === totalHabits - 1}
-          />
+    return (
+      <TouchableOpacity onPress={editHabit}>
+        <View style={styles.habitCard}>
+          <View style={styles.leftSide}>
+            <Text style={styles.habitName}>{habit ? habit.habit.name : "New Habit"}</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.valueColors}
+            >
+              {habit.values.map((value) => (
+                <View
+                  key={value.id}
+                  style={[styles.valueColor, { backgroundColor: value.color }]}
+                />
+              ))}
+            </ScrollView>
+          </View>
+          <View style={styles.rightSide}>
+            <View style={styles.buttonHolder}>
+              <VerticalChevrons
+                onPress={(isDown) => switchHabits(isDown, index)}
+                upDisabled={index === 0}
+                downDisabled={index === totalHabits - 1}
+              />
+            </View>
+            <TouchableOpacity
+              style={styles.buttonHolder}
+              onPress={() => deleteHabit(index)}
+            >
+              <Ionicons name="trash" size={20} color="#ef4444" />
+            </TouchableOpacity>
+          </View>
         </View>
-        <TouchableOpacity style={styles.buttonHolder} onPress={editHabit}>
-          <Ionicons name="pencil" size={20} color={COLORS.colorTwo} />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.buttonHolder}
-          onPress={() => deleteHabit(index)}
-        >
-          <Ionicons name="trash" size={20} color="#ef4444" />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
+      </TouchableOpacity>
+    );
 });
 
 const styles = StyleSheet.create({
