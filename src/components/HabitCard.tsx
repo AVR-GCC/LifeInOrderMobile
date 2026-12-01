@@ -1,4 +1,5 @@
 import { AntDesign, Ionicons } from '@expo/vector-icons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { COLORS } from '../constants/theme';
@@ -35,11 +36,14 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(function HabitCard({
       </TouchableOpacity>
     )
   }
-    return (
-      <TouchableOpacity onPress={editHabit}>
-        <View style={styles.habitCard}>
-          <View style={styles.leftSide}>
-            <Text style={styles.habitName}>{habit ? habit.habit.name : "New Habit"}</Text>
+  return (
+    <TouchableOpacity onPress={editHabit}>
+      <View style={styles.habitCard}>
+        <View style={styles.leftSide}>
+          <Text style={styles.habitName}>{habit ? habit.habit.name : "New Habit"}</Text>
+          {habit.habit.habit_type === 'Text' ? (
+            <MaterialCommunityIcons name="text-box-edit-outline" size={24} color={COLORS.text} />
+          ) : (
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -52,25 +56,26 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(function HabitCard({
                 />
               ))}
             </ScrollView>
-          </View>
-          <View style={styles.rightSide}>
-            <View style={styles.buttonHolder}>
-              <VerticalChevrons
-                onPress={(isDown) => switchHabits(isDown, index)}
-                upDisabled={index === 0}
-                downDisabled={index === totalHabits - 1}
-              />
-            </View>
-            <TouchableOpacity
-              style={styles.buttonHolder}
-              onPress={() => deleteHabit(index)}
-            >
-              <Ionicons name="trash" size={20} color="#ef4444" />
-            </TouchableOpacity>
-          </View>
+          )}
         </View>
-      </TouchableOpacity>
-    );
+        <View style={styles.rightSide}>
+          <View style={styles.buttonHolder}>
+            <VerticalChevrons
+              onPress={(isDown) => switchHabits(isDown, index)}
+              upDisabled={index === 0}
+              downDisabled={index === totalHabits - 1}
+            />
+          </View>
+          <TouchableOpacity
+            style={styles.buttonHolder}
+            onPress={() => deleteHabit(index)}
+          >
+            <Ionicons name="trash" size={20} color="#ef4444" />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
 });
 
 const styles = StyleSheet.create({
