@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 export const COLORS = {
+  colorZero: '#16212c',
   colorOne: '#213448',   // dark blue
   colorTwo: '#547792',   // medium blue
   colorThree: '#94b4c1', // light blue

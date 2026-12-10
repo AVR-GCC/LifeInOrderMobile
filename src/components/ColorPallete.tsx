@@ -1,84 +1,66 @@
-import React, { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import type { UpdateOption, Option } from '../types';
 import { COLORS } from '../constants/theme';
+import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import ColorPicker, {
+  Panel1,
+  Preview,
+  HueSlider,
+  type ColorFormatsObject,
+} from 'reanimated-color-picker';
+import { scheduleOnRN } from 'react-native-worklets';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { COLOR_PALLETE_HEIGHT, COLOR_PALLETE_WIDTH } from '../constants/mainScreen';
+import Button from './Button';
 
-// Predefined color options
-export const colorOptions = [
-  "#0e65e9", // Blue
-  "#08a1f2", // Cyan
-  "#10b981", // Green
-  "#4ade80", // Light Green
-  "#a3e635", // Lime
-  "#eeee00", // Yellow
-  "#b59e0b", // Brown
-  "#442c12", // Brown
-  "#f97316", // Orange
-  "#ef4444", // Red
-  "#d946ef", // Fuchsia
-  "#8b5cf6", // Purple
-];
 
-interface ColorPickerProps {
-  habitIndex: number;
-  value: Option;
-  valueIndex: number;
-  updateOption: UpdateOption;
+interface ColorPalletProps {
+  submit: (color: string) => void,
+  value: string;
 }
 
 const ColorPallet: React.FC<ColorPalletProps> = React.memo(function ColorPallet({
-  habitIndex,
+  submit,
   value,
-  valueIndex,
-  updateOption,
 }) {
-  return (
-      <View style={styles.colorPalleteContainer}>
-        <View style={styles.colorPallete}>
-          {colorOptions.map((color) => (
-            <TouchableOpacity
-              key={color}
-              onPress={() => updateOption(habitIndex, valueIndex, { color })}
-            >
-              <View
-                style={[
-                  styles.optionColorCircle,
-                  {
-                    backgroundColor: color,
-                    borderColor: color === value.color ? COLORS.text : 'transparent',
-                    borderWidth: color === value.color ? 2 : 0,
-                  },
-                ]}
-              />
-            </TouchableOpacity>
-          ))}
+    const [color, setColor] = useState(value);
+    const onSelectColor = ({ hex }: ColorFormatsObject) => {
+      'worklet';
+      scheduleOnRN(setColor, hex);
+    };
+    return (
+      <GestureHandlerRootView style={styles.modalBackdrop}>
+        <View style={styles.pickerContainer}>
+          <ColorPicker
+            value={color}
+            sliderThickness={25}
+            thumbSize={28}
+            thumbShape="circle"
+            onComplete={onSelectColor}
+          >
+            <Preview style={styles.previewBar} hideInitialColor />
+            <Panel1 style={styles.panel} />
+            <HueSlider style={styles.slider} />
+          </ColorPicker>
+          <Button
+            label="Done"
+            onPress={() => {
+              submit(color);
+            }}
+          />
         </View>
-      </View>
+      </GestureHandlerRootView>
     );
-});
+  });
 
 const styles = StyleSheet.create({
-  optionColorCircle: {
-    borderRadius: '50%',
-    height: 26,
-    width: 26,
-    margin: 5,
-  },
-  colorPalleteContainer: {
-    position: 'absolute',
-    top: 60,
-    right: 0,
-    zIndex: 10,
-  },
-  colorPallete: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    backgroundColor: COLORS.colorTwo,
-    borderRadius: 8,
-    justifyContent: 'center',
-    padding: 6,
-    width: 170,
-  },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  preview: { width: COLOR_PALLETE_WIDTH - 140, borderRadius: 16 },
+  label: { fontSize: 18, fontWeight: '600' },
+  modalBackdrop: { flex: 1, justifyContent: 'center' },
+  pickerContainer: { backgroundColor: COLORS.colorZero, margin: 5, padding: 15, borderRadius: 15, overflow: 'hidden', width: COLOR_PALLETE_WIDTH, height: COLOR_PALLETE_HEIGHT },
+  previewBar: { height: 40, borderRadius: 10, width: COLOR_PALLETE_WIDTH - 40, marginBottom: 10, outlineWidth: 1, outlineColor: COLORS.colorTwo },
+  panel: { borderRadius: 15, marginBottom: 10, outlineWidth: 1, outlineColor: COLORS.colorTwo },
+  slider: { borderRadius: 15, marginBottom: 10, outlineWidth: 1, outlineColor: COLORS.colorTwo },
 });
 
 export default ColorPallet;

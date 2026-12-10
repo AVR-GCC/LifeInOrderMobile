@@ -1,10 +1,11 @@
 import { AntDesign, Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { TextInput, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { TextInput, StyleSheet, Text, TouchableOpacity, View, Modal, Pressable, useWindowDimensions } from 'react-native';
 import type { DeleteOption, HabitWithValues, SwitchOptions, UpdateOption, Option } from '../types';
 import VerticalChevrons from './VerticalChevrons';
 import { COLORS } from '../constants/theme';
 import ColorPallet from './ColorPallete';
+import { COLOR_PALLETE_HEIGHT, COLOR_PALLETE_WIDTH } from '../constants/mainScreen';
 
 interface OptionCardProps {
   habit: HabitWithValues;
@@ -35,8 +36,23 @@ const OptionCard: React.FC<OptionCardProps> = React.memo(function OptionCard({
   onInputFocused,
   setFocusLastCardRef
 }) {
+  const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const [inputFocused, setInputFocused] = useState(false);
+  const [swatchLocation, setSwatchLocation] = useState({ top: 0, right: 0 });
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const swatchRef = useRef<ComponentRef<typeof TouchableOpacity>>(null);
+
+  useEffect(() => {
+    if (swatchRef) {
+      swatchRef.current?.measure((_x, _y, width, height, pageX, pageY) => {
+        const isBottom = pageY + COLOR_PALLETE_HEIGHT > screenHeight;
+        const topOffset = 12 + (isBottom ? COLOR_PALLETE_HEIGHT - height : height);
+        const top = pageY - topOffset;
+        const right = screenWidth - pageX + width / 2;
+        setSwatchLocation({ top, right });
+      })
+    }
+  }, [swatchRef, screenHeight, screenWidth]);
 
   useEffect(() => {
     setFocusLastCardRef(() => inputRef.current?.focus());
@@ -86,8 +102,12 @@ const OptionCard: React.FC<OptionCardProps> = React.memo(function OptionCard({
               downDisabled={valueIndex === habit.values.length - 1}
             />
           </View>
-          <TouchableOpacity style={styles.buttonHolder} onPress={openPallete}>
+          <TouchableOpacity
+            style={styles.buttonHolder}
+            onPress={openPallete}
+          >
             <View
+              ref={swatchRef}
               style={[
                 styles.optionColorCircle,
                 {
@@ -106,19 +126,43 @@ const OptionCard: React.FC<OptionCardProps> = React.memo(function OptionCard({
           </TouchableOpacity>
         </View>
       </View>
-      {palleteOpen && (
-        <ColorPallet
-          habitIndex={habitIndex}
-          value={value}
-          valueIndex={valueIndex}
-          updateOption={updateOption}
-        />
-      )}
+      <Modal
+        visible={palleteOpen}
+        animationType="fade"
+        transparent
+      >
+        <Pressable style={styles.backdrop} onPress={openPallete} />
+        <View
+          style={{
+            position: 'absolute',
+            width: COLOR_PALLETE_WIDTH,
+            height: COLOR_PALLETE_HEIGHT,
+            top: swatchLocation.top,
+            right: swatchLocation.right
+          }}
+        >
+          <ColorPallet
+            value={value.color}
+            submit={color => {
+              updateOption(habitIndex, valueIndex, { color });
+              openPallete();
+            }}
+          />
+        </View>
+      </Modal>
     </View>
   );
 });
 
 const styles = StyleSheet.create({
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.1)',
+  },
   optionCard: {
     justifyContent: 'center',
     alignItems: 'center',
